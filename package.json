@@ -1,0 +1,12 @@
+{
+  "name": "taste-hub",
+  "version": "1.0.0",
+  "description": "Taste Hub - Online Food Ordering System (CSE 3292)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

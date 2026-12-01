@@ -8,39 +8,42 @@
 </head>
 <body>
 
-    <!-- Shared Layout: Responsive Navbar (Day 3 & Day 5) -->
+    <!-- Navbar -->
     <nav class="navbar">
         <div class="logo">🍔 Taste Hub</div>
         <ul class="nav-links">
-            <li><button class="nav-btn active" onclick="showPage('home', this)">Home</button></li>
+            <li><button class="nav-btn active" onclick="showPage('home', this)">Home &amp; Menu</button></li>
             <li><button class="nav-btn" onclick="showPage('about', this)">About</button></li>
             <li><button class="nav-btn" onclick="showPage('dashboard', this)">Dashboard</button></li>
         </ul>
-        <span class="badge" id="navOrderCount">Orders: 0</span>
+        <div class="nav-right">
+            <span class="badge cart-badge" onclick="showPage('home', document.querySelector('.nav-btn'))">🛒 Cart: <span id="cartCount">0</span></span>
+            <span class="badge" id="navOrderCount">Orders: 0</span>
+        </div>
     </nav>
 
     <!-- ==========================================
-         PAGE 1: HOME PAGE (Registration + Menu)
+         PAGE 1: HOME, AUTH, SMART MENU & CART
          ========================================== -->
     <section id="home" class="page-section active">
         <div class="hero">
             <h1>Welcome to Taste Hub</h1>
-            <p>Fresh, hot, and delicious meals delivered straight to your door.</p>
+            <p>Delicious, hygienic &amp; budget-friendly Bengali meals delivered fast!</p>
         </div>
 
         <div class="home-grid">
-            <!-- Day 1: Customer Registration -->
-            <div class="card">
+            <!-- Customer Registration -->
+            <div class="card" id="registrationCard">
                 <h3>📝 Customer Registration</h3>
-                <p class="sub-text">Register to start placing your food orders</p>
+                <p class="sub-text" id="userStatusText">🔒 Order confirm korte hole age Registration korun</p>
                 <form id="regForm">
                     <div class="input-group">
                         <label>Full Name</label>
-                        <input type="text" id="username" placeholder="e.g., Rahim Ahmed" required>
+                        <input type="text" id="username" placeholder="e.g., Tajmira Akter" required>
                     </div>
                     <div class="input-group">
-                        <label>Email Address</label>
-                        <input type="email" id="email" placeholder="rahim@example.com" required>
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" placeholder="e.g., 017XXXXXXXX" required>
                     </div>
                     <div class="input-group">
                         <label>Delivery Address</label>
@@ -50,113 +53,169 @@
                         <label>Password</label>
                         <input type="password" id="password" placeholder="Min 6 characters" required>
                     </div>
-                    <button type="submit" class="btn">Register & Go to Dashboard</button>
+                    <button type="submit" class="btn">Register &amp; Unlock Order</button>
                 </form>
                 <p id="regMessage"></p>
             </div>
 
-            <!-- Popular Menu Preview -->
+            <!-- Shopping Cart & Checkout -->
             <div class="card">
-                <h3>🔥 Popular Menu Items</h3>
-                <p class="sub-text">Quickly order our top dishes</p>
-                <div class="menu-list">
-                    <div class="menu-item">
-                        <span>🍔 Classic Beef Burger - <strong>৳350</strong></span>
-                        <button class="small-btn" onclick="quickOrder('Classic Beef Burger', 350)">Order Now</button>
+                <h3>🛒 Your Shopping Cart</h3>
+                <p class="sub-text">Adjust quantity &amp; select payment method (Registration required to confirm)</p>
+
+                <div id="cartItemsContainer" class="cart-list">
+                    <p class="empty-msg">Your cart is empty. Select food from the menu below!</p>
+                </div>
+
+                <div class="checkout-box">
+                    <div class="bill-row">
+                        <span>Total Payable Bill:</span>
+                        <strong id="cartTotalBill">৳0</strong>
                     </div>
-                    <div class="menu-item">
-                        <span>🍕 BBQ Chicken Pizza - <strong>৳650</strong></span>
-                        <button class="small-btn" onclick="quickOrder('BBQ Chicken Pizza', 650)">Order Now</button>
+
+                    <div class="input-group" style="margin-top: 10px;">
+                        <label>Payment Method</label>
+                        <select id="paymentMethod">
+                            <option value="Cash on Delivery">💵 Cash on Delivery (COD)</option>
+                            <option value="bKash">📱 bKash Payment</option>
+                            <option value="Nagad">📱 Nagad Payment</option>
+                        </select>
                     </div>
-                    <div class="menu-item">
-                        <span>🍝 Creamy Alfredo Pasta - <strong>৳420</strong></span>
-                        <button class="small-btn" onclick="quickOrder('Creamy Alfredo Pasta', 420)">Order Now</button>
-                    </div>
-                    <div class="menu-item">
-                        <span>🥤 Cold Coffee - <strong>৳180</strong></span>
-                        <button class="small-btn" onclick="quickOrder('Cold Coffee', 180)">Order Now</button>
-                    </div>
+
+                    <button class="btn checkout-btn" id="confirmOrderBtn" onclick="placeCartOrder()">✅ Confirm &amp; Place Order</button>
                 </div>
             </div>
+        </div>
+
+        <!-- Smart Menu Section (All 18 Items — Visible to Everyone) -->
+        <div class="card menu-section">
+            <div class="menu-header">
+                <div>
+                    <h2>🍽️ Taste Hub Smart Menu (18 Items)</h2>
+                    <p class="sub-text">Affordable meals, snacks &amp; desserts for everyone</p>
+                </div>
+                <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search food (e.g., Biryani, Mishti, Cake)..." onkeyup="filterMenu()">
+            </div>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="setCategory('All', this)">All (18)</button>
+                <button class="filter-btn" onclick="setCategory('Rice & Biryani', this)">🍛 Rice &amp; Biryani</button>
+                <button class="filter-btn" onclick="setCategory('Snacks', this)">🍔 Snacks &amp; Fast Food</button>
+                <button class="filter-btn" onclick="setCategory('Desserts', this)">🍰 Desserts &amp; Sweets</button>
+                <button class="filter-btn" onclick="setCategory('Drinks', this)">☕ Drinks</button>
+            </div>
+
+            <div id="menuGrid" class="menu-grid"></div>
         </div>
     </section>
 
     <!-- ==========================================
-         PAGE 2: ABOUT PAGE (Day 3)
+         PAGE 2: ABOUT PAGE
          ========================================== -->
     <section id="about" class="page-section">
         <div class="card single-card">
             <h2>About Taste Hub</h2>
             <p class="about-text">
-                <strong>Taste Hub</strong> is a modern online food ordering platform designed to connect hungry food lovers with freshly prepared meals in minutes. 
+                <strong>Taste Hub</strong> is an online food ordering system designed to serve fresh, hygienic, and budget-friendly Bengali meals, snacks, and desserts to students, office workers, and families.
             </p>
             <div class="about-features">
                 <div class="feature-box">
                     <h4>🚀 Fast Delivery</h4>
-                    <p>Hot meals delivered within 30 minutes across the city.</p>
+                    <p>Hot meals delivered within 30 minutes across Dhaka.</p>
                 </div>
                 <div class="feature-box">
-                    <h4>🥗 Fresh Ingredients</h4>
-                    <p>100% hygienic kitchen and farm-fresh ingredients.</p>
+                    <h4>💰 Budget-Friendly</h4>
+                    <p>Tasty meals and desserts starting from just ৳20 to ৳150.</p>
                 </div>
                 <div class="feature-box">
-                    <h4>💻 Easy Management</h4>
-                    <p>Track, edit, or cancel your orders anytime from our live dashboard.</p>
+                    <h4>💳 Flexible Payment</h4>
+                    <p>Easy checkout with Cash on Delivery, bKash, or Nagad.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ==========================================
-         PAGE 3: DASHBOARD PAGE (Day 2, Day 4 & Day 5)
+         PAGE 3: LIVE DASHBOARD (ORDERS + ALL 18 FOOD ITEMS)
          ========================================== -->
     <section id="dashboard" class="page-section">
-        <div class="card single-card">
+        <!-- 1st Section: Live Orders Table -->
+        <div class="card single-card" style="margin-bottom: 25px;">
             <div class="dash-header">
                 <div>
-                    <h2>📊 Taste Hub Order Dashboard</h2>
-                    <p class="sub-text" id="activeUserBanner">Manage orders (Create, Read, Update, Delete)</p>
+                    <h2>📊 Live Customer Orders Dashboard</h2>
+                    <p class="sub-text" id="activeUserBanner">Track, Update, or Manage All Customer Orders</p>
                 </div>
-                <div class="total-box">Total Bill: <strong id="totalBill">৳0</strong></div>
+                <div class="total-box">Total Revenue: <strong id="totalRevenue">৳0</strong></div>
             </div>
 
-            <!-- Day 4 (POST) & Day 5: Order Creation / Edit Form -->
             <form id="orderForm" class="dash-form">
                 <input type="hidden" id="editOrderId">
                 <input type="text" id="customerInput" placeholder="Customer Name" required>
-                <input type="text" id="foodInput" placeholder="Food Item (e.g., Burger)" required>
-                <input type="number" id="qtyInput" placeholder="Qty" min="1" value="1" required>
-                <input type="number" id="priceInput" placeholder="Price (৳)" min="1" required>
+                <input type="text" id="foodInput" placeholder="Food Item(s)" required>
+                <input type="number" id="qtyInput" placeholder="Total Qty" min="1" value="1" required>
+                <input type="number" id="priceInput" placeholder="Total Bill (৳)" min="1" required>
+                <select id="payInput">
+                    <option value="Cash on Delivery">COD</option>
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                </select>
                 <select id="statusInput">
                     <option value="Pending">Pending</option>
                     <option value="Preparing">Preparing</option>
+                    <option value="On the Way">On the Way</option>
                     <option value="Delivered">Delivered</option>
                 </select>
                 <button type="submit" class="btn" id="submitOrderBtn">Add Order</button>
             </form>
 
-            <!-- Day 5: Display Orders in a Table -->
             <div class="table-wrapper">
                 <table>
                     <thead>
                         <tr>
                             <th>Customer</th>
-                            <th>Food Item</th>
+                            <th>Ordered Items</th>
                             <th>Qty</th>
-                            <th>Total (৳)</th>
+                            <th>Bill (৳)</th>
+                            <th>Payment</th>
                             <th>Status</th>
-                            <th>Actions (Edit / Delete)</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="orderTableBody">
-                        <!-- JavaScript থেকে ডাটা এখানে লোড হবে -->
-                    </tbody>
+                    <tbody id="orderTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2nd Section: All 18 Food Items Table on Dashboard -->
+        <div class="card single-card">
+            <div class="dash-header">
+                <div>
+                    <h2>🍽️ Complete Food Menu List (All 18 Items)</h2>
+                    <p class="sub-text">Database Table: <strong>MENU_ITEMS</strong> — Click "Quick Order" after registration</p>
+                </div>
+                <div class="total-box">Total Menu Items: <strong id="totalMenuCount">18</strong></div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item ID</th>
+                            <th>Food Name</th>
+                            <th>Category</th>
+                            <th>Price (৳)</th>
+                            <th>Availability</th>
+                            <th>Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menuTableBody"></tbody>
                 </table>
             </div>
         </div>
     </section>
 
-    <!-- Shared Layout: Footer (Day 3) -->
+    <!-- Footer -->
     <footer class="footer">
         <p>© 2026 Taste Hub Online Food Ordering System | CSE 3292 Web Development Project</p>
     </footer>
