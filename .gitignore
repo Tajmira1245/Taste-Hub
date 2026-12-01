@@ -1,2 +1,5 @@
 node_modules/
 taste_hub.db
+.env
+node_modules/
+taste_hub.db
